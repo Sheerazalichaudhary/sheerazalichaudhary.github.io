@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Explore 4.0 — Winter Camp · Sheraz Ali</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Syne:wght@400;700;800&family=Syne+Mono&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #060606;
+  --fg: #f4f0e8;
+  --red: #ff2d00;
+  --yellow: #f5c400;
+  --dim: #2a2a2a;
+  --muted: #555;
+  --mid: #111;
+  --ice: #0a1a2a;
+  --ice2: #0d2235;
+}
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; }
+body {
+  background:var(--bg); color:var(--fg);
+  font-family:'Syne', sans-serif;
+  overflow-x:hidden; cursor:none;
+}
+
+/* ── NOISE ── */
+.noise {
+  position:fixed; inset:0; z-index:9000; pointer-events:none; opacity:.35;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+}
+
+/* ── CURSOR ── */
+#cur { position:fixed; width:8px; height:8px; background:var(--red); border-radius:50%; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); transition:width .15s,height .15s,background .2s; }
+#cur-ring { position:fixed; width:36px; height:36px; border:1px solid rgba(244,240,232,.3); border-radius:50%; pointer-events:none; z-index:9998; transform:translate(-50%,-50%); transition:width .2s,height .2s,border-color .2s; }
+body.hov #cur { width:16px; height:16px; background:var(--yellow); }
+body.hov #cur-ring { width:56px; height:56px; border-color:var(--yellow); }
+
+/* ── NAV ── */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:400;
+  display:flex; justify-content:space-between; align-items:center;
+  padding:1.5rem 3.5rem;
+  mix-blend-mode:difference;
+}
+.nav-logo { font-family:'Anton',sans-serif; font-size:1.6rem; letter-spacing:.06em; color:var(--fg); text-decoration:none; }
+.nav-logo sup { font-family:'Syne Mono',monospace; font-size:.5rem; letter-spacing:.2em; vertical-align:super; color:var(--red); }
+.nav-back {
+  font-family:'Syne Mono',monospace; font-size:.58rem; letter-spacing:.12em;
+  padding:.5rem 1rem; border:1px solid rgba(244,240,232,.2);
+  color:var(--fg); text-decoration:none; transition:all .2s;
+  display:flex; align-items:center; gap:.5rem;
+}
+.nav-back:hover { border-color:var(--fg); background:var(--fg); color:var(--bg); }
+
+/* ── HERO ── */
+#page-hero {
+  min-height:100vh; display:flex; flex-direction:column;
+  justify-content:flex-end; padding:8rem 3.5rem 5rem;
+  position:relative; overflow:hidden;
+  background: url('Explore-wintercamp.jpg') center/cover no-repeat;
+}
+#page-hero::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(to top, rgba(6,6,6,1) 0%, rgba(6,6,6,.65) 40%, rgba(6,6,6,.25) 100%);
+}
+
+.hero-lines {
+  position:absolute; inset:0; pointer-events:none; z-index:1;
+  display:flex; flex-direction:column; justify-content:space-evenly;
+}
+.hero-lines span {
+  display:block; height:1px; background:rgba(244,240,232,.04);
+  transform:scaleX(0); transform-origin:left;
+  animation:lineExpand 1.5s cubic-bezier(.77,0,.18,1) forwards;
+}
+.hero-lines span:nth-child(1){animation-delay:.1s}
+.hero-lines span:nth-child(2){animation-delay:.2s}
+.hero-lines span:nth-child(3){animation-delay:.3s}
+.hero-lines span:nth-child(4){animation-delay:.4s}
+.hero-lines span:nth-child(5){animation-delay:.5s}
+.hero-lines span:nth-child(6){animation-delay:.6s}
+@keyframes lineExpand { to { transform:scaleX(1); } }
+
+.page-watermark {
+  position:absolute; right:-1rem; top:50%; transform:translateY(-50%);
+  font-family:'Anton',sans-serif;
+  font-size:clamp(10rem, 24vw, 24rem);
+  color:transparent; -webkit-text-stroke:1px rgba(244,240,232,.04);
+  line-height:1; user-select:none; pointer-events:none;
+  white-space:nowrap; z-index:1;
+}
+
+.hero-tag {
+  position:relative; z-index:2;
+  font-family:'Syne Mono',monospace; font-size:.6rem; letter-spacing:.22em;
+  text-transform:uppercase; color:var(--yellow); margin-bottom:1.2rem;
+  opacity:0; animation:slideUp .7s .2s forwards;
+}
+.hero-tag::before { content:'[ '; } .hero-tag::after { content:' ]'; }
+
+.page-title {
+  position:relative; z-index:2;
+  font-family:'Anton',sans-serif;
+  font-size:clamp(4rem, 12vw, 11rem);
+  line-height:.87; letter-spacing:-.02em;
+  opacity:0; animation:slideUp .9s .35s forwards;
+}
+.page-title .outline { color:transparent; -webkit-text-stroke:2px var(--fg); }
+.page-title .red-word { color:var(--red); }
+
+.hero-bottom-row {
+  position:relative; z-index:2;
+  display:flex; align-items:flex-end; justify-content:space-between;
+  margin-top:2.5rem; gap:2rem;
+  opacity:0; animation:slideUp .8s .6s forwards;
+}
+.hero-desc { max-width:420px; font-size:.82rem; line-height:2.1; color:rgba(244,240,232,.6); }
+.hero-meta { display:flex; flex-direction:column; gap:.5rem; align-items:flex-end; flex-shrink:0; }
+.meta-pill {
+  font-family:'Syne Mono',monospace; font-size:.55rem; letter-spacing:.16em;
+  text-transform:uppercase; padding:.4rem 1rem;
+  border:1px solid var(--dim); color:var(--muted);
+  display:inline-flex; align-items:center; gap:.5rem;
+}
+.meta-pill .dot { width:6px; height:6px; border-radius:50%; background:var(--red); animation:blink 1.4s ease infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+@keyframes slideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── TICKER ── */
+.ticker { overflow:hidden; background:var(--red); padding:.75rem 0; }
+.ticker-track { display:flex; width:max-content; animation:ticker 22s linear infinite; }
+.ticker-track span { font-family:'Anton',sans-serif; font-size:.95rem; letter-spacing:.1em; text-transform:uppercase; color:var(--fg); padding:0 2.5rem; white-space:nowrap; opacity:.9; }
+.ticker-track .sep { color:var(--yellow); opacity:1; font-size:.8rem; padding:0; }
+@keyframes ticker { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* ── SECTIONS ── */
+.sec { padding:7rem 3.5rem; }
+.sec-label { font-family:'Syne Mono',monospace; font-size:.58rem; letter-spacing:.25em; text-transform:uppercase; color:var(--yellow); margin-bottom:1.2rem; display:flex; align-items:center; gap:.8rem; }
+.sec-label::before { content:''; width:24px; height:1px; background:var(--yellow); }
+.sec-h {
+  font-family:'Anton',sans-serif;
+  font-size:clamp(3rem, 7vw, 6.5rem);
+  line-height:.88; letter-spacing:-.01em; margin-bottom:3.5rem;
+}
+.sec-h em { font-style:normal; color:transparent; -webkit-text-stroke:1.5px var(--fg); }
+.sec-h .red { color:var(--red); }
+
+/* ── OVERVIEW GRID ── */
+.overview-grid { display:grid; grid-template-columns:1fr 1fr; gap:5rem; align-items:start; }
+.overview-text { font-size:.82rem; line-height:2.1; color:#777; }
+.overview-text p { margin-bottom:1.5rem; }
+.overview-text strong { color:var(--fg); font-weight:700; }
+
+.overview-stats { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--dim); }
+.stat { background:var(--bg); padding:2rem 1.5rem; }
+.stat-n { font-family:'Anton',sans-serif; font-size:3.5rem; line-height:1; color:var(--red); }
+.stat-l { font-family:'Syne Mono',monospace; font-size:.55rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-top:.3rem; }
+
+/* ── DELIVERABLES ── */
+.deliv-list { display:flex; flex-direction:column; gap:0; margin-top:3rem; }
+.deliv-item {
+  border-bottom:1px solid var(--dim); padding:1.4rem 0;
+  display:grid; grid-template-columns:50px 1fr auto;
+  align-items:center; gap:2rem;
+  transition:padding-left .3s; position:relative; overflow:hidden;
+}
+.deliv-item::before {
+  content:''; position:absolute; left:0; top:0; bottom:0; width:3px;
+  background:var(--yellow); transform:scaleY(0); transform-origin:bottom;
+  transition:transform .4s cubic-bezier(.77,0,.18,1);
+}
+.deliv-item:hover::before { transform:scaleY(1); }
+.deliv-item:hover { padding-left:1rem; }
+.deliv-n { font-family:'Anton',sans-serif; font-size:2rem; color:rgba(244,240,232,.07); }
+.deliv-name { font-family:'Anton',sans-serif; font-size:1.4rem; }
+.deliv-item:hover .deliv-name { color:var(--yellow); }
+.deliv-desc { font-size:.72rem; color:var(--muted); margin-top:.2rem; }
+.deliv-tag { font-family:'Syne Mono',monospace; font-size:.52rem; letter-spacing:.12em; text-transform:uppercase; padding:.3rem .8rem; border:1px solid var(--dim); color:var(--muted); flex-shrink:0; }
+
+/* ── IMAGE MOSAIC ── */
+.mosaic { display:grid; gap:1.2rem; margin:0 3.5rem; }
+.mosaic-hero { aspect-ratio:16/9; overflow:hidden; background:var(--mid); position:relative; }
+.mosaic-row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1.2rem; }
+.mosaic-row.two { grid-template-columns:1fr 2fr; }
+.mosaic-item { aspect-ratio:4/3; overflow:hidden; background:var(--mid); position:relative; }
+.mosaic-img-wrap { width:100%; height:100%; overflow:hidden; }
+.mosaic-img-wrap img { width:100%; height:100%; object-fit:cover; object-position:center; transition:transform .7s cubic-bezier(.25,.46,.45,.94); display:block; }
+.mosaic-hero:hover img, .mosaic-item:hover img { transform:scale(1.05); }
+.img-placeholder { width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.8rem; }
+.ip-glyph { font-family:'Anton',sans-serif; font-size:5rem; color:rgba(244,240,232,.04); }
+.ip-label { font-family:'Syne Mono',monospace; font-size:.52rem; letter-spacing:.18em; text-transform:uppercase; color:rgba(244,240,232,.12); }
+.mosaic-cap {
+  position:absolute; bottom:0; left:0; right:0; padding:1.2rem 1.5rem;
+  background:linear-gradient(to top, rgba(6,6,6,.9) 0%, transparent 100%);
+  font-family:'Syne Mono',monospace; font-size:.55rem; letter-spacing:.14em;
+  text-transform:uppercase; color:rgba(244,240,232,.45);
+}
+
+/* ── COLOR PALETTE ── */
+#palette { background:#080808; }
+.palette-grid { display:grid; grid-template-columns:repeat(5, 1fr); gap:1.2rem; margin-top:3rem; }
+.swatch-color { height:100px; border:1px solid rgba(244,240,232,.05); }
+.swatch-name { font-family:'Anton',sans-serif; font-size:.9rem; letter-spacing:.04em; margin-top:.8rem; }
+.swatch-hex { font-family:'Syne Mono',monospace; font-size:.58rem; letter-spacing:.1em; color:var(--muted); margin-top:.2rem; }
+
+/* ── TYPOGRAPHY ── */
+#typography { background:var(--bg); }
+.type-showcase { border-top:1px solid var(--dim); margin-top:3rem; }
+.type-row { display:grid; grid-template-columns:200px 1fr; gap:4rem; align-items:center; padding:3rem 0; border-bottom:1px solid var(--dim); }
+.type-label { font-family:'Syne Mono',monospace; font-size:.55rem; letter-spacing:.2em; text-transform:uppercase; color:var(--yellow); margin-bottom:.5rem; }
+.type-info { font-family:'Syne Mono',monospace; font-size:.6rem; color:var(--muted); line-height:1.8; }
+.type-display { font-family:'Anton',sans-serif; font-size:clamp(3rem,8vw,8rem); line-height:.9; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; }
+.type-display.syne { font-family:'Syne',sans-serif; font-weight:700; font-size:clamp(2rem,5vw,4.5rem); }
+.type-display.mono { font-family:'Syne Mono',monospace; font-size:clamp(1rem,2.5vw,2rem); letter-spacing:.05em; color:var(--muted); }
+
+/* ── NEXT PROJECT ── */
+.next-proj {
+  display:block; padding:6rem 3.5rem; background:var(--mid);
+  text-decoration:none; position:relative; overflow:hidden;
+  border-top:1px solid var(--dim); transition:background .3s;
+}
+.next-proj:hover { background:#161616; }
+.next-label { font-family:'Syne Mono',monospace; font-size:.58rem; letter-spacing:.25em; text-transform:uppercase; color:var(--muted); margin-bottom:1.5rem; display:flex; align-items:center; gap:.8rem; }
+.next-label::before { content:''; width:24px; height:1px; background:var(--muted); }
+.next-title { font-family:'Anton',sans-serif; font-size:clamp(3.5rem,9vw,8rem); line-height:.88; color:var(--fg); transition:color .3s; }
+.next-proj:hover .next-title { color:var(--yellow); }
+.next-arrow { position:absolute; right:3.5rem; top:50%; transform:translateY(-50%); font-size:4rem; color:rgba(244,240,232,.1); transition:color .3s, transform .4s; }
+.next-proj:hover .next-arrow { color:var(--yellow); transform:translateY(-50%) translateX(10px); }
+
+/* ── FOOTER ── */
+footer { display:flex; justify-content:space-between; align-items:center; padding:1.5rem 3.5rem; border-top:1px solid var(--dim); background:var(--bg); }
+.f-logo { font-family:'Anton',sans-serif; font-size:1rem; letter-spacing:.08em; }
+.f-logo span { color:var(--red); }
+footer small { font-family:'Syne Mono',monospace; font-size:.55rem; letter-spacing:.12em; color:var(--muted); }
+
+/* ── REVEAL ── */
+.r { opacity:0; transform:translateY(44px); transition:opacity .8s ease, transform .8s ease; }
+.r.on { opacity:1; transform:translateY(0); }
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  nav { padding:1.2rem 1.8rem; }
+  #page-hero { padding:7rem 1.8rem 3rem; }
+  .sec { padding:5rem 1.8rem; }
+  .overview-grid { grid-template-columns:1fr; gap:3rem; }
+  .mosaic { margin:0 1.8rem; }
+  .mosaic-row { grid-template-columns:1fr 1fr; }
+  .palette-grid { grid-template-columns:repeat(3,1fr); }
+  .type-row { grid-template-columns:1fr; gap:1.5rem; }
+  footer { flex-direction:column; gap:.6rem; padding:1.2rem 1.8rem; }
+  .next-proj { padding:4rem 1.8rem; }
+  .next-arrow { display:none; }
+}
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="index.html">SHERAZ ALI<sup>®</sup></a>
+  <a class="nav-back" href="index.html#work">← Back to Work</a>
+</nav>
+
+<!-- HERO -->
+<section id="page-hero">
+  <div class="hero-lines">
+    <span></span><span></span><span></span>
+    <span></span><span></span><span></span>
+  </div>
+  <div class="page-watermark" aria-hidden="true">EXPLORE</div>
+
+  <p class="hero-tag">Winter Camp · Event Design · 2025</p>
+
+  <h1 class="page-title">
+    EXPLORE<br>
+    <span class="outline">4</span><span class="red-word">.0</span>
+  </h1>
+
+  <div class="hero-bottom-row">
+    <p class="hero-desc">Complete campaign design for Explore 4.0 — a winter outdoor camp experience. From event identity to print collateral, motion graphics and social creatives, every element built to capture the raw energy of the outdoors.</p>
+    <div class="hero-meta">
+      <div class="meta-pill"><span class="dot"></span>Completed · 2025</div>
+      <div class="meta-pill">Event Campaign</div>
+      <div class="meta-pill">Print · Digital · Motion</div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span>Explore 4.0</span><span class="sep"> ✦ </span>
+    <span>Winter Camp</span><span class="sep"> ✦ </span>
+    <span>Event Identity</span><span class="sep"> ✦ </span>
+    <span>Poster Design</span><span class="sep"> ✦ </span>
+    <span>Social Creatives</span><span class="sep"> ✦ </span>
+    <span>Campaign Design</span><span class="sep"> ✦ </span>
+    <span>Brand Collateral</span><span class="sep"> ✦ </span>
+    <span>Motion Graphics</span><span class="sep"> ✦ </span>
+    <span>Explore 4.0</span><span class="sep"> ✦ </span>
+    <span>Winter Camp</span><span class="sep"> ✦ </span>
+    <span>Event Identity</span><span class="sep"> ✦ </span>
+    <span>Poster Design</span><span class="sep"> ✦ </span>
+    <span>Social Creatives</span><span class="sep"> ✦ </span>
+    <span>Campaign Design</span><span class="sep"> ✦ </span>
+    <span>Brand Collateral</span><span class="sep"> ✦ </span>
+    <span>Motion Graphics</span><span class="sep"> ✦ </span>
+  </div>
+</div>
+
+<!-- OVERVIEW -->
+<section id="overview" class="sec">
+  <p class="sec-label r">Project Overview</p>
+  <h2 class="sec-h r">THE <em>CAMPAIGN</em><br><span class="red">BUILT.</span></h2>
+
+  <div class="overview-grid">
+    <div class="r">
+      <div class="overview-text">
+        <p>Explore 4.0 is a winter outdoor camp for youth — and it needed a visual identity that could match the <strong>scale and ambition of the event itself</strong>. Big. Bold. Unmistakable.</p>
+        <p>The campaign required everything from <strong>event posters and registration flyers</strong> to social media creatives, reel cover designs and motion intro sequences — all cohesive under one campaign umbrella.</p>
+        <p>The design language leans into <strong>high contrast, raw typography and cold-toned color accents</strong> to evoke the winter setting and the adventurous spirit of the camp.</p>
+      </div>
+
+      <div class="deliv-list">
+        <div class="deliv-item">
+          <span class="deliv-n">01</span>
+          <div>
+            <p class="deliv-name">Event Identity</p>
+            <p class="deliv-desc">Logo mark, wordmark & badge system for Explore 4.0</p>
+          </div>
+          <span class="deliv-tag">Identity</span>
+        </div>
+        <div class="deliv-item">
+          <span class="deliv-n">02</span>
+          <div>
+            <p class="deliv-name">Poster Series</p>
+            <p class="deliv-desc">A2 event posters, announcement & speaker posters</p>
+          </div>
+          <span class="deliv-tag">Print</span>
+        </div>
+        <div class="deliv-item">
+          <span class="deliv-n">03</span>
+          <div>
+            <p class="deliv-name">Social Campaign</p>
+            <p class="deliv-desc">Instagram posts, stories, countdowns & reel covers</p>
+          </div>
+          <span class="deliv-tag">Digital</span>
+        </div>
+        <div class="deliv-item">
+          <span class="deliv-n">04</span>
+          <div>
+            <p class="deliv-name">Registration Kit</p>
+            <p class="deliv-desc">Flyers, brochures & informational print collateral</p>
+          </div>
+          <span class="deliv-tag">Print</span>
+        </div>
+        <div class="deliv-item">
+          <span class="deliv-n">05</span>
+          <div>
+            <p class="deliv-name">Motion Intro</p>
+            <p class="deliv-desc">Animated intro/outro sequences for event reels</p>
+          </div>
+          <span class="deliv-tag">Motion</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="r">
+      <div class="overview-stats">
+        <div class="stat">
+          <p class="stat-n">4.0</p>
+          <p class="stat-l">Edition</p>
+        </div>
+        <div class="stat">
+          <p class="stat-n">5+</p>
+          <p class="stat-l">Deliverables</p>
+        </div>
+        <div class="stat">
+          <p class="stat-n">2025</p>
+          <p class="stat-l">Year</p>
+        </div>
+        <div class="stat">
+          <p class="stat-n">Camp</p>
+          <p class="stat-l">Campaign Type</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IMAGE MOSAIC -->
+<div class="mosaic r">
+  <div class="mosaic-hero">
+    <div class="mosaic-img-wrap">
+      <img src="Explore-wintercamp.jpg" alt="Explore 4.0 — Campaign Hero"/>
+    </div>
+    <div class="mosaic-cap">Explore 4.0 · Winter Camp Campaign · 2025</div>
+  </div>
+</div>
+
+<div class="mosaic r" style="margin-top:1.2rem">
+  <div class="mosaic-row">
+    <div class="mosaic-item">
+      <div class="img-placeholder" style="background:linear-gradient(135deg,#050a15,#0a1a2a)">
+        <span class="ip-glyph">▲</span>
+        <span class="ip-label">Add Image</span>
+      </div>
+      <div class="mosaic-cap">Event Poster</div>
+    </div>
+    <div class="mosaic-item">
+      <div class="img-placeholder" style="background:linear-gradient(135deg,#080010,#150025)">
+        <span class="ip-glyph">◈</span>
+        <span class="ip-label">Add Image</span>
+      </div>
+      <div class="mosaic-cap">Social Creative</div>
+    </div>
+    <div class="mosaic-item">
+      <div class="img-placeholder" style="background:linear-gradient(135deg,#030810,#061020)">
+        <span class="ip-glyph">◉</span>
+        <span class="ip-label">Add Image</span>
+      </div>
+      <div class="mosaic-cap">Registration Flyer</div>
+    </div>
+  </div>
+</div>
+
+<div class="mosaic r" style="margin-top:1.2rem">
+  <div class="mosaic-row two">
+    <div class="mosaic-item" style="aspect-ratio:4/3">
+      <div class="img-placeholder" style="background:linear-gradient(135deg,#060a18,#0d1530)">
+        <span class="ip-glyph">✦</span>
+        <span class="ip-label">Add Image</span>
+      </div>
+      <div class="mosaic-cap">Badge System</div>
+    </div>
+    <div class="mosaic-item" style="aspect-ratio:16/7">
+      <div class="img-placeholder" style="background:linear-gradient(135deg,#030d12,#071820)">
+        <span class="ip-glyph">◇</span>
+        <span class="ip-label">Add Image</span>
+      </div>
+      <div class="mosaic-cap">Motion Frame · Reel Intro</div>
+    </div>
+  </div>
+</div>
+
+<!-- COLOR PALETTE -->
+<section id="palette" class="sec">
+  <p class="sec-label r">Color System</p>
+  <h2 class="sec-h r">THE <em>PALETTE</em><br><span class="red">SPEAKS.</span></h2>
+
+  <div class="palette-grid r">
+    <div class="swatch">
+      <div class="swatch-color" style="background:#15000a; border-color:var(--dim)"></div>
+      <p class="swatch-name">Night Plum</p>
+      <p class="swatch-hex">#15000A</p>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#3a0020"></div>
+      <p class="swatch-name">Deep Burgundy</p>
+      <p class="swatch-hex">#3A0020</p>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#0a1a2a"></div>
+      <p class="swatch-name">Winter Ice</p>
+      <p class="swatch-hex">#0A1A2A</p>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#f5c400"></div>
+      <p class="swatch-name">Signal Yellow</p>
+      <p class="swatch-hex">#F5C400</p>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#f4f0e8"></div>
+      <p class="swatch-name">Off White</p>
+      <p class="swatch-hex">#F4F0E8</p>
+    </div>
+  </div>
+</section>
+
+<!-- TYPOGRAPHY -->
+<section id="typography" class="sec">
+  <p class="sec-label r">Typography</p>
+  <h2 class="sec-h r">TYPE <em>SYSTEM</em><br><span class="red">SET.</span></h2>
+
+  <div class="type-showcase r">
+    <div class="type-row">
+      <div class="type-meta">
+        <p class="type-label">Display</p>
+        <p class="type-info">Anton<br>Weight: 400<br>Usage: Headlines, Posters</p>
+      </div>
+      <div class="type-display">EXPLORE<span style="color:var(--red)"> 4.0</span></div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta">
+        <p class="type-label">Body</p>
+        <p class="type-info">Syne<br>Weight: 400 / 700<br>Usage: Body copy, UI</p>
+      </div>
+      <div class="type-display syne">Winter Camp Experience<br><span style="color:var(--muted);font-weight:400;font-size:.6em">Designed for the bold. Built for the brave.</span></div>
+    </div>
+    <div class="type-row">
+      <div class="type-meta">
+        <p class="type-label">Mono / Labels</p>
+        <p class="type-info">Syne Mono<br>Weight: 400<br>Usage: Tags, dates, metadata</p>
+      </div>
+      <div class="type-display mono">WINTER · CAMP · 4.0 · 2025</div>
+    </div>
+  </div>
+</section>
+
+<!-- NEXT PROJECT -->
+<a class="next-proj" href="index.html#work">
+  <p class="next-label">Back to Portfolio</p>
+  <h2 class="next-title">ALL<br><span style="color:var(--red)">WORK.</span></h2>
+  <span class="next-arrow">↗</span>
+</a>
+
+<!-- FOOTER -->
+<footer>
+  <span class="f-logo">SHERAZ ALI CHAUDHARY<span>.</span></span>
+  <small>© 2025 — Graphic Designer — All Rights Reserved</small>
+</footer>
+
+<script>
+const cur = document.getElementById('cur');
+const ring = document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{ mx=e.clientX; my=e.clientY; cur.style.left=mx+'px'; cur.style.top=my+'px'; });
+document.querySelectorAll('a,button,.mosaic-item,.mosaic-hero,.deliv-item,.swatch').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('hov'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('hov'));
+});
+(function loop(){ rx+=(mx-rx)*.09; ry+=(my-ry)*.09; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(loop); })();
+
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{ if(e.isIntersecting) setTimeout(()=>e.target.classList.add('on'),i*80); });
+},{threshold:0.07});
+document.querySelectorAll('.r').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
