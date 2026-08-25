@@ -1,0 +1,76 @@
+# ════════════════════════════════════════════════════════════════════
+#  What NOT to upload to GitHub.
+#
+#  Keep every file below on your own computer — you need them to re-export
+#  and to rebuild. They just don't belong on the web, because the site
+#  never loads them. Each one already has a small optimized copy in
+#  assets/img/, and that IS what the pages point at.
+#
+#  Everything ignored here: ~124 MB.   What gets published: ~5.8 MB.
+# ════════════════════════════════════════════════════════════════════
+
+# ── your original artwork (the big one — 124 MB) ────────────────────
+Posters/
+Carousels/
+Reel Covers/
+Thumbanails/
+Brand Identities/
+Brand Logos/
+Trust Brand Logos/
+My Photo/
+My Logo/
+
+# ── zips from moving files back and forth ───────────────────────────
+*.zip
+
+# ── replaced by build.py, safe to delete off your disk too ──────────
+Portfolio/
+templates/
+4x/
+gen_covers.py
+_original-backup/
+
+# ── dead JPEG copies in assets/img ──────────────────────────────────
+#
+#  The site used to ship a JPEG twin of every image as a fallback for browsers
+#  without WebP. No browser has needed that since 2020, and the twins were more
+#  than half the published weight, so the pages now load WebP directly.
+#
+#  The old .jpg files are probably still sitting in assets/img on your disk —
+#  I can't delete files on your machine. These two rules mean git skips them,
+#  so they cost you nothing. Delete them yourself whenever you feel like it.
+#
+#  The four exceptions are real and must ship: WhatsApp and LinkedIn still
+#  refuse WebP for link previews, so these are what people see when your
+#  portfolio gets pasted into a chat.
+assets/img/*.jpg
+!assets/img/work-against-the-world.jpg
+!assets/img/work-sa-productoons.jpg
+!assets/img/work-explore-wintercamp.jpg
+!assets/img/portrait-sheraz.jpg
+
+# ── OS and editor noise ─────────────────────────────────────────────
+Thumbs.db
+desktop.ini
+.DS_Store
+*.tmp
+*.bak
+*~
+.vscode/
+.idea/
+
+# ── Python ──────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# ════════════════════════════════════════════════════════════════════
+#  NOT ignored, on purpose:
+#
+#    assets/img/            the optimized images — this IS the site
+#    assets/img/_sizes.json remembers each original's pixel size, so a
+#                           rebuild still works after the originals are
+#                           archived. Without it the gallery empties.
+#    *.py, *.html           the site and the scripts that make it
+# ════════════════════════════════════════════════════════════════════
