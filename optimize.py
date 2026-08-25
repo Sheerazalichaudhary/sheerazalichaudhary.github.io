@@ -100,6 +100,20 @@ def _derived_exists(group, slug):
     return all(os.path.exists(os.path.join(OUT, f)) for f in want)
 
 
+def _overscan(im, size, bleed=0.035):
+    """Resize to `size` with the outermost band cropped away.
+
+    The mark's own edge is antialiased, so scaling it down leaves a ring of
+    part-transparent pixels. Composited on white that ring turns pale, and reads
+    as a thin border drawn around the icon. Scaling slightly large and trimming
+    puts the soft ring outside the frame, so the edge stays solid colour. The
+    artwork is a flat field out there, so nothing is lost."""
+    big = round(size * (1 + 2 * bleed))
+    im = im.resize((big, big), Image.LANCZOS)
+    off = (big - size) // 2
+    return im.crop((off, off, off + size, off + size))
+
+
 # Logo cards. The mark is fitted INSIDE the card with breathing room rather
 # than filling it, because a logo cropped to a poster shape is a broken logo.
 CARD_BG = (255, 255, 255)
@@ -144,11 +158,12 @@ def favicon(verbose=True):
     if not src or not os.path.exists(os.path.join(HERE, src)):
         return None
     im = Image.open(os.path.join(HERE, src)).convert('RGBA')
-    side = max(im.size)
-    square = Image.new('RGBA', (side, side), (0, 0, 0, 0))
-    square.paste(im, ((side - im.width) // 2, (side - im.height) // 2))
+    # Squared by a hair of stretch, NOT by padding. Padding a 895x900 mark out to
+    # 900x900 with transparency and then flattening it on white left a pale
+    # washed-out edge — a border round the icon that isn't in the artwork. The
+    # stretch here is 0.6% on one axis, which is not visible.
     out = Image.new('RGB', (180, 180), (255, 255, 255))
-    small = square.resize((180, 180), Image.LANCZOS)
+    small = _overscan(im, 180)
     out.paste(small, (0, 0), small)
     dest = os.path.join(HERE, 'assets', 'favicon.png')
     out.save(dest, 'PNG', optimize=True)
@@ -224,7 +239,11 @@ def run(work=None, verbose=True):
             im = im.convert('RGBA' if keep_alpha else 'RGB')
             if group == 'logo' and item.get('recolour'):
                 im = recolour_logo(im)
-            if item.get('contain'):
+            if group == 'brand':
+                # Same reason as the favicon: trim the antialiased edge so the
+                # mark meets the frame in solid colour, with no pale rim.
+                im = _overscan(im, width)
+            elif item.get('contain'):
                 im = _contain(im, width, declared)
             elif im.width > width:
                 im = im.resize((width, round(im.height * width / im.width)),

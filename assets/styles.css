@@ -951,9 +951,16 @@ footer.foot {
    background, and overflow clipped so the mark takes the slot's corner radius. */
 .rail__logo--img {
   background: none; padding: 0; overflow: hidden;
+  /* No rounding and no inset. The mark is already a solid square with its own
+     edge, so the 12px radius inherited above was cutting white notches out of
+     its corners, and any gap read as a border drawn round the logo. */
+  border-radius: 0;
 }
 .rail__logo--img img {
-  width: 100%; height: 100%; display: block; object-fit: contain;
+  width: 100%; height: 100%; display: block;
+  /* cover, not contain: the mark is 895x900, so `contain` letterboxed it and
+     left a sliver of white down each side. */
+  object-fit: cover;
 }
 
 .rail__group { display: flex; flex-direction: column; gap: 6px; }
