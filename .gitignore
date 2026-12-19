@@ -74,3 +74,6 @@ venv/
 #                           archived. Without it the gallery empties.
 #    *.py, *.html           the site and the scripts that make it
 # ════════════════════════════════════════════════════════════════════
+
+# Claude Code local preview config
+.claude/

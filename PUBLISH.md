@@ -1,7 +1,6 @@
 # Publishing to GitHub Pages
 
-Your site is already live at <https://sheerazalichaudhary.github.io/>, still
-showing the **old** design. This replaces it. Free, permanently — GitHub Pages
+Your site is already live at <https://sheerazalichaudhary.github.io/>, now running the new design (deployed 2026-12-19; the old one is the git tag `old-design-backup`). Free, permanently — GitHub Pages
 costs nothing for a public repository.
 
 **No terminal needed.** GitHub Desktop does all of it by clicking, and it installs

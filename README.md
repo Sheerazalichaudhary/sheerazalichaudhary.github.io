@@ -1,51 +1,28 @@
-# sheerazalichaudhary.github.io
+# Sheraz Ali Chaudhary — portfolio
 
-Portfolio of **Sheraz Ali** — graphic designer, brand identity and social design
-for Islamic education and non-profit media.
+Live: <https://sheerazalichaudhary.github.io/>  ·  design: violet / saffron gold / coral on midnight and chalk, League Gothic + Outfit.
 
-Live at <https://sheerazalichaudhary.github.io/>
+## How the site is made
 
-## What is in this repo
+The pages in the repository root are **generated**. Do not edit the HTML by hand; change the generator and rebuild.
 
-Only the published site — about 13 MB. The original artwork stays on my machine:
-every piece already has a small optimized copy in `assets/img/`, and that is what
-the pages load. See `.gitignore`.
+| Path | What it is |
+|---|---|
+| `tools/build.py` | Generator. Writes `index.html`, `work.html`, `about.html`, `contact.html`, `sa-productions.html`, `explore-4.html`. Run `python tools/build.py`. |
+| `data/pieces.json` | The Work archive: one entry per piece (`cat`, `title`, `src`, `sm`, `w`, `h`, `sub`). |
+| `assets/site.css`, `assets/site.js` | Design system and behaviour (palette variables at the top of the CSS). |
+| `assets/img/` | Optimised images the pages load (WebP, with `@sm.webp` small versions). |
+| `legacy/` | The previous design's scripts and notes. Kept for reference only. Running them from here will not work; they expect to sit in the repo root and would write old-design pages. |
 
-```
-index.html            the masonry grid of the work
-about.html            portrait, intro, tools, clients
-contact.html
-sa-productions.html   case study
-explore-4.html        case study
+Original artwork folders (`Posters/`, `Carousels/`, ...) stay on this computer and are ignored by git.
 
-assets/styles.css     the design system
-assets/main.js         behaviour: filter chips, viewer, eased scroll
-assets/img/            optimized WebP + the four social-preview JPEGs
-assets/favicon.png
+## Adding a piece to the Work archive
 
-content.py            the only file edited by hand
-build.py              run after editing content.py
-optimize.py           image engine
-discover.py           finds work not listed by hand
-icons.py              inline SVG icon sprite
-casepage.py           case-study page template
-```
+1. Export an optimised WebP into `assets/img/` and a small version named `<same-name>@sm.webp` (about 450 px wide).
+2. Add an entry at the top of `data/pieces.json`.
+3. `python tools/build.py`, then check it in a browser (`python -m http.server 5173` in this folder).
 
-## Rebuilding
+## Publishing
 
-Needs Python with Pillow (`pip install pillow`), and the source artwork folders
-present locally.
-
-```
-python build.py
-```
-
-It re-optimizes the images and regenerates every page. `assets/img/_sizes.json`
-and `_manifest.json` are committed so the site can be rebuilt even with the
-originals archived off this repo.
-
-## Why .nojekyll
-
-GitHub Pages runs Jekyll by default, which skips files and folders beginning with
-an underscore. This site is plain HTML and needs serving exactly as committed, so
-`.nojekyll` turns that processing off.
+Use GitHub Desktop (see `PUBLISH.md`). Commit the changed pages and assets, then **Push origin**.
+The old design is saved on GitHub as the tag `old-design-backup`.
