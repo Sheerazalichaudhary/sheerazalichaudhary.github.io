@@ -341,3 +341,4 @@ h1,h2,h3,p{margin:0}
 .nextcase img{width:min(36%,460px);top:14%}
 .split .eyebrow + .display{margin-top:10px;margin-bottom:0}
 @media (max-width:640px){.nextcase__t{font-size:25vw}.nextcase img{width:56%;top:5%}}
+.cta .link:hover,.foot .link:hover,.state .link:hover{color:var(--gold)}
